@@ -22,6 +22,33 @@ exports.update = asyncHandler(async (req, res) => {
   res.json({ data: goal });
 });
 
+exports.contribute = asyncHandler(async (req, res) => {
+  const { amount, source, note } = req.body;
+  const goalFilter = { _id: req.params.id, user: req.user.id };
+  const goal = await Goal.findOneAndUpdate(
+    { ...goalFilter, currentAmount: { $lte: 1e9 - amount } },
+    {
+      $inc: { currentAmount: amount },
+      $push: {
+        contributions: {
+          amount,
+          source,
+          note,
+          createdAt: new Date(),
+        },
+      },
+    },
+    { new: true, runValidators: true }
+  );
+
+  if (!goal) {
+    if (!(await Goal.exists(goalFilter))) throw new ApiError(404, "Goal not found");
+    throw new ApiError(400, "Contribution exceeds the maximum saved amount");
+  }
+
+  res.json({ data: goal });
+});
+
 exports.remove = asyncHandler(async (req, res) => {
   const goal = await Goal.findOneAndDelete({ _id: req.params.id, user: req.user.id });
   if (!goal) throw new ApiError(404, "Goal not found");

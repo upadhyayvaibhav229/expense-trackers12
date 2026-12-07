@@ -11,3 +11,10 @@ const base = z
 
 exports.createSchema = base;
 exports.updateSchema = base.partial();
+exports.contributionSchema = z
+  .object({
+    amount: z.coerce.number().positive("Contribution must be greater than 0").max(1e9),
+    source: z.string().trim().max(60).optional().default(""),
+    note: z.string().trim().max(200).optional().default(""),
+  })
+  .strict();

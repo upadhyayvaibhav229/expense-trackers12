@@ -1,11 +1,14 @@
 const router = require("express").Router();
+const ctrl = require("../controllers/budget.controller");
 const { protect } = require("../middleware/auth");
+const validate = require("../middleware/validate");
+const { getQuerySchema, upsertSchema } = require("../validators/budget.validator");
+const { idParamSchema } = require("../validators/common");
 
-router.use(protect); // every route in this file requires a valid JWT
+router.use(protect);
 
-// TODO (you):
-// GET    /?month=YYYY-MM -> overall + per-category budgets with "spent"
-// PUT    /               -> upsert { month, category|null, amount }
-// DELETE /:id            -> delete (scoped by user)
+router.get("/", validate(getQuerySchema, "query"), ctrl.get);
+router.put("/", validate(upsertSchema), ctrl.upsert);
+router.delete("/:id", validate(idParamSchema, "params"), ctrl.remove);
 
 module.exports = router;

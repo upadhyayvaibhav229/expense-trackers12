@@ -45,9 +45,66 @@ function GoalForm({ initial, onSubmit, onCancel, saving, error }) {
   );
 }
 
+function ContributionForm({ goal, onSubmit, onCancel, saving, error }) {
+  const [amount, setAmount] = useState("");
+  const [source, setSource] = useState("");
+  const [note, setNote] = useState("");
+
+  const submit = (event) => {
+    event.preventDefault();
+    if (!(Number(amount) > 0)) return;
+    onSubmit({ amount: Number(amount), source: source.trim(), note: note.trim() });
+  };
+
+  return (
+    <form className="form" onSubmit={submit}>
+      <p className="muted">
+        Saved {money(goal.currentAmount)} of {money(goal.targetAmount)}.
+      </p>
+      <label className="field">
+        <span>Contribution amount</span>
+        <input
+          type="number"
+          min="0.01"
+          step="0.01"
+          value={amount}
+          onChange={(event) => setAmount(event.target.value)}
+          required
+        />
+      </label>
+      <label className="field">
+        <span>Source / category (optional)</span>
+        <input
+          value={source}
+          onChange={(event) => setSource(event.target.value)}
+          maxLength={60}
+          placeholder="For example, salary or gift"
+        />
+      </label>
+      <label className="field">
+        <span>Note (optional)</span>
+        <input
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          maxLength={200}
+          placeholder="Add a note about this contribution"
+        />
+      </label>
+      {error && <p className="form-error" role="alert">{error}</p>}
+      <div className="form-actions">
+        <button type="button" className="btn btn-ghost" onClick={onCancel}>Cancel</button>
+        <button className="btn btn-primary" disabled={saving}>
+          {saving ? "Adding…" : "Add contribution"}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 export default function Goals() {
   const { data, loading, error, reload } = useFetch(() => goalApi.list(), []);
   const [editing, setEditing] = useState(null);
+  const [contributing, setContributing] = useState(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
 
@@ -60,6 +117,20 @@ export default function Goals() {
       if (editing._id) await goalApi.update(editing._id, payload);
       else await goalApi.create(payload);
       setEditing(null);
+      reload();
+    } catch (e) {
+      setFormError(errMsg(e));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const addContribution = async (amount) => {
+    setSaving(true);
+    setFormError("");
+    try {
+      await goalApi.contribute(contributing._id, amount);
+      setContributing(null);
       reload();
     } catch (e) {
       setFormError(errMsg(e));
@@ -103,9 +174,30 @@ export default function Goals() {
                 <strong>{pct}%</strong>
                 <span className="tx-actions">
                   <button className="link" onClick={() => { setFormError(""); setEditing(g); }}>Edit</button>
+                  <button className="link" onClick={() => { setFormError(""); setContributing(g); }}>Add contribution</button>
                   <button className="link danger" onClick={() => remove(g)}>Delete</button>
                 </span>
               </div>
+              {g.contributions?.length > 0 && (
+                <details className="goal-history">
+                  <summary>Contribution history ({g.contributions.length})</summary>
+                  <ul className="goal-history-list">
+                    {[...g.contributions].reverse().map((contribution) => (
+                      <li key={contribution._id} className="goal-history-item">
+                        <div>
+                          <strong>+{money(contribution.amount)}</strong>
+                          <span className="muted"> · {shortDate(contribution.createdAt)}</span>
+                        </div>
+                        {(contribution.source || contribution.note) && (
+                          <span className="muted">
+                            {[contribution.source, contribution.note].filter(Boolean).join(" — ")}
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
             </article>
           );
         })}
@@ -114,6 +206,18 @@ export default function Goals() {
       {editing && (
         <Modal title={editing._id ? "Edit goal" : "New goal"} onClose={() => setEditing(null)}>
           <GoalForm initial={editing._id ? editing : undefined} onSubmit={save} onCancel={() => setEditing(null)} saving={saving} error={formError} />
+        </Modal>
+      )}
+
+      {contributing && (
+        <Modal title="Add contribution" onClose={() => setContributing(null)}>
+          <ContributionForm
+            goal={contributing}
+            onSubmit={addContribution}
+            onCancel={() => setContributing(null)}
+            saving={saving}
+            error={formError}
+          />
         </Modal>
       )}
     </div>

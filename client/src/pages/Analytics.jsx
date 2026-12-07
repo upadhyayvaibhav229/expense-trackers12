@@ -6,12 +6,12 @@ import ErrorState from "../components/ErrorState";
 import StatCard from "../components/StatCard";
 import { CategoryPie, TrendChart } from "../components/Charts";
 import { RANGES } from "../utils/constants";
-import { money } from "../utils/format";
+import { money, todayISO } from "../utils/format";
 
 export default function Analytics() {
   const [range, setRange] = useState("month");
   const [kind, setKind] = useState("bar");
-  const { data, loading, error, reload } = useFetch(() => analyticsApi.get(range), [range]);
+  const { data, loading, error, reload } = useFetch(() => analyticsApi.get(range, todayISO()), [range]);
   const a = data?.data;
   const label = RANGES.find((r) => r.value === range)?.label;
 

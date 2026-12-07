@@ -10,10 +10,13 @@ import BudgetBar from "../components/BudgetBar";
 import TransactionList from "../components/TransactionList";
 import TransactionModal from "../components/TransactionModal";
 import { IncomeExpenseChart } from "../components/Charts";
-import { currentMonth, money } from "../utils/format";
+import { currentMonth, money, todayISO } from "../utils/format";
 
 export default function Dashboard() {
-  const { data, loading, error, reload } = useFetch(() => analyticsApi.summary(), []);
+  const { data, loading, error, reload } = useFetch(
+    () => analyticsApi.summary(currentMonth(), todayISO()),
+    []
+  );
   const [adding, setAdding] = useState(false);
 
   if (loading) return <Loader label="Loading dashboard" />;

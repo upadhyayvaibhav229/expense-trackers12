@@ -66,4 +66,31 @@ exports.remove = asyncHandler(async (req, res) => {
   res.json({ message: "Transaction deleted" });
 });
 
-// TODO (you): exportCsv  (SNIPPETS.md section 9) - use buildTxFilter, no pagination
+exports.exportCsv = asyncHandler(async (req, res) => {
+  const filter = buildTxFilter(req.user.id, req.query);
+  const rows = await Transaction.find(filter)
+    .sort({ date: -1 })
+    .populate("account", "name")
+    .lean();
+
+  const esc = (value) => {
+    let text = String(value ?? "");
+    if (/^[=+\-@]/.test(text)) text = "'" + text;
+    return /[\",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  };
+
+  const lines = ["Date,Type,Category,Account,Amount,Note"].concat(
+    rows.map((row) => [
+      row.date.toISOString().slice(0, 10),
+      row.type === "income" ? "Income" : "Expense",
+      row.category,
+      row.account?.name,
+      row.amount,
+      row.note,
+    ].map(esc).join(","))
+  );
+
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", 'attachment; filename="transactions.csv"');
+  res.send(lines.join("\n"));
+});

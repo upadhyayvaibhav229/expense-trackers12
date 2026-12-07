@@ -55,11 +55,14 @@ export const budgetApi = {
 export const goalApi = {
   list: () => api.get("/goals").then(unwrap),
   create: (body) => api.post("/goals", body).then(unwrap),
+  contribute: (id, body) => api.post(`/goals/${id}/contributions`, body).then(unwrap),
   update: (id, body) => api.put(`/goals/${id}`, body).then(unwrap),
   remove: (id) => api.delete(`/goals/${id}`).then(unwrap),
 };
 
 export const analyticsApi = {
-  summary: () => api.get("/analytics/summary").then(unwrap),
-  get: (range) => api.get("/analytics", { params: { range } }).then(unwrap),
+  summary: (month, asOfDate) => api.get("/analytics/summary", { params: clean({ month, asOfDate }) }).then(unwrap),
+  get: (range, asOfDate) => api.get("/analytics", { params: clean({ range, asOfDate }) }).then(unwrap),
+  monthly: (params) => api.get("/analytics/monthly", { params: clean(params) }).then(unwrap),
+  categories: (params) => api.get("/analytics/categories", { params: clean(params) }).then(unwrap),
 };
