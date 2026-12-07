@@ -70,7 +70,7 @@ export default function Accounts() {
       </section>
 
       <section className="card">
-        <h2>Your accounts</h2>
+        <h2>Individual account balances</h2>
         {loading && <Loader label="Loading accounts" />}
         {error && <ErrorState message={error} onRetry={reload} />}
         {!loading && !error && accounts.length === 0 && (
@@ -82,7 +82,10 @@ export default function Accounts() {
               <li key={a._id} className="acc">
                 <span className="tx-icon" aria-hidden="true">{ICON[a.type] || "💰"}</span>
                 <div className="tx-main"><strong>{a.name}</strong><span className="muted">{a.type}</span></div>
-                <strong className={a.balance < 0 ? "expense" : ""}>{money(a.balance)}</strong>
+                <div className="acc-balance">
+                  <span className="muted">Balance</span>
+                  <strong className={a.balance < 0 ? "expense" : ""}>{money(a.balance)}</strong>
+                </div>
                 <button className="link danger" onClick={() => remove(a)}>Delete</button>
               </li>
             ))}
