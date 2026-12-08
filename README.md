@@ -7,8 +7,8 @@ Full-stack expense manager. Monorepo with a React client and an Express/MongoDB 
 ```
 expense-tracker/
 ├── client/    React (Vite) app: Context API, Recharts, Vitest + RTL
-├── server/    Express API: JWT auth (done), rest = to implement
-│   └── SNIPPETS.md   API contract + code snippets for every module
+├── server/    Express/Mongoose REST API with JWT authentication and Jest + Supertest
+│   └── SNIPPETS.md   API contract and implementation reference
 └── README.md
 ```
 
@@ -61,10 +61,9 @@ See `server/SNIPPETS.md` section 0 for the full list (method, path, purpose, aut
 
 ## Deployment
 
-- Backend: Render / Railway, root directory `server`, start `npm start`
-- Frontend: Vercel / Netlify, root directory `client`, build `npm run build`, output `dist`
-- Database: MongoDB Atlas
+- Hostinger KVM VPS with Docker Compose: see [DEPLOYMENT.md](./DEPLOYMENT.md).
+- The production stack builds the React frontend, runs the Express API, and persists MongoDB data in a named Docker volume.
 
 ## Known limitations
 
-- TODO: fill in after finishing the backend
+- DNS, TLS certificates, and the existing host Nginx container are managed on the VPS; see [DEPLOYMENT.md](./DEPLOYMENT.md).
