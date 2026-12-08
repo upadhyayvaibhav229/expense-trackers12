@@ -120,7 +120,7 @@ exports.summary = asyncHandler(async (req, res) => {
     monthCursor.setUTCMonth(monthCursor.getUTCMonth() + 1);
   }
 
-  const [accounts, aggregate, recent, budget] = await Promise.all([
+  const [accounts, aggregate, recent, budget, upcomingRecurring] = await Promise.all([
     Account.aggregate([
       { $match: { user: userId } },
       { $group: { _id: null, openingBalance: { $sum: "$openingBalance" } } },
@@ -164,6 +164,14 @@ exports.summary = asyncHandler(async (req, res) => {
       .limit(5)
       .populate("account", "name"),
     Budget.findOne({ user: userId, month, category: null }).lean(),
+    Transaction.find({
+      user: userId,
+      isRecurring: true,
+      nextRunDate: { $exists: true },
+    })
+      .sort({ nextRunDate: 1, _id: 1 })
+      .limit(5)
+      .populate("account", "name"),
   ]);
 
   const totals = aggregate[0]?.totals || [];
@@ -185,6 +193,7 @@ exports.summary = asyncHandler(async (req, res) => {
       percentUsed: budget ? Math.round((monthlySpent / budget.amount) * 100) : 0,
       overview: buildTrend(overviewPeriod.buckets, aggregate[0]?.overview || []),
       recent,
+      upcomingRecurring,
     },
   });
 });

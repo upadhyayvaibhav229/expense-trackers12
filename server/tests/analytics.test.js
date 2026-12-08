@@ -95,6 +95,19 @@ describe("analytics routes", () => {
   });
 
   it("returns dashboard summary and rejects unsupported ranges", async () => {
+    const nextRunDate = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    await Transaction.create({
+      user: userId,
+      account: account._id,
+      type: "expense",
+      amount: 1200,
+      category: "Rent",
+      date: transactionDate,
+      isRecurring: true,
+      recurrence: "monthly",
+      nextRunDate,
+    });
+
     const summary = await request(app)
       .get("/api/analytics/summary")
       .set("Authorization", `Bearer ${token}`);
@@ -105,6 +118,15 @@ describe("analytics routes", () => {
       totalExpense: 25,
       budget: null,
     });
+    expect(summary.body.data.upcomingRecurring).toEqual([
+      expect.objectContaining({
+        category: "Rent",
+        amount: 1200,
+        recurrence: "monthly",
+        nextRunDate: nextRunDate.toISOString(),
+        account: expect.objectContaining({ name: "Savings" }),
+      }),
+    ]);
 
     const invalid = await request(app)
       .get("/api/analytics?range=decade")

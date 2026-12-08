@@ -9,6 +9,7 @@ import StatCard from "../components/StatCard";
 import BudgetBar from "../components/BudgetBar";
 import TransactionList from "../components/TransactionList";
 import TransactionModal from "../components/TransactionModal";
+import UpcomingRecurring from "../components/UpcomingRecurring";
 import { IncomeExpenseChart } from "../components/Charts";
 import { currentMonth, money, todayISO } from "../utils/format";
 
@@ -134,6 +135,8 @@ export default function Dashboard() {
         <h2>Income vs expenses</h2>
         <IncomeExpenseChart data={s.overview} />
       </section>
+
+      <UpcomingRecurring items={s.upcomingRecurring} onAdd={() => setAdding(true)} />
 
       <section className="card">
         <div className="card-head">

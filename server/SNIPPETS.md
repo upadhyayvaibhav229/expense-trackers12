@@ -56,7 +56,7 @@ POST   /goals | PUT /goals/:id | DELETE /goals/:id
 Analytics
 GET    /analytics/summary -> { data: { balance, totalIncome, totalExpense,
                                         budget (number|null), remaining, percentUsed,
-                                        recent: [tx x8],
+                                        recent: [tx x5], upcomingRecurring: [tx x5],
                                         overview: [{ label, income, expense }] } }
 GET    /analytics?range=week|month|3months|year
                           -> { data: { income, expense, netSavings,

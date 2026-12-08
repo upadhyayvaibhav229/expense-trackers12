@@ -5,7 +5,7 @@ Ledgerly is a full-stack expense management application built with MongoDB, Expr
 ## Features
 
 - **Authentication:** registration, login, logout, bcrypt password hashing, expiring JWTs, and protected frontend and API routes.
-- **Dashboard:** current balance, all-time income and expenses, monthly budget progress, account balances, savings goal progress, recent transactions, and an income-versus-expense chart.
+- **Dashboard:** current balance, all-time income and expenses, monthly budget progress, account balances, savings goal progress, recent transactions, upcoming recurring schedules, and an income-versus-expense chart.
 - **Transactions:** create, edit, and delete income and expenses with category, account, date, note, recurring schedule, and optional attachment.
 - **Attachments:** PNG, JPEG, or PDF files up to 5 MB are stored in MongoDB, can be downloaded by their owner, and can be replaced or removed while editing.
 - **Transaction history:** backend pagination, combinable type/category/account/date/amount filters, text search, and CSV export using active filters.
