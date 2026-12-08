@@ -24,6 +24,7 @@ export default function TransactionForm({
   }));
   const [attachment, setAttachment] = useState(null);
   const [attachmentError, setAttachmentError] = useState("");
+  const [removeAttachment, setRemoveAttachment] = useState(false);
   const [errors, setErrors] = useState({});
   const [newCat, setNewCat] = useState("");
   const [catError, setCatError] = useState("");
@@ -60,6 +61,7 @@ export default function TransactionForm({
       isRecurring: form.isRecurring,
       recurrence: form.isRecurring ? form.recurrence : undefined,
       attachment,
+      ...(initial?._id && removeAttachment ? { removeAttachment: true } : {}),
     });
   };
 
@@ -151,13 +153,27 @@ export default function TransactionForm({
               return;
             }
             setAttachment(file);
+            if (file) setRemoveAttachment(false);
             setAttachmentError("");
           }}
         />
         <span className="muted">PNG, JPEG, or PDF · maximum 5 MB</span>
-        {initial?.attachment?.filename && (
+        {initial?.attachment?.filename && !removeAttachment && (
           <span className="muted">Current file: {initial.attachment.filename} (select another file to replace it)</span>
         )}
+        {initial?.attachment?.filename && (
+          <button
+            type="button"
+            className="link danger"
+            onClick={() => {
+              setAttachment(null);
+              setRemoveAttachment((removed) => !removed);
+            }}
+          >
+            {removeAttachment ? "Keep current attachment" : "Remove current attachment"}
+          </button>
+        )}
+        {removeAttachment && <span className="muted">The attachment will be removed when you save.</span>}
         {attachment?.name && <span className="muted">Selected: {attachment.name}</span>}
         {attachmentError && <em className="field-error">{attachmentError}</em>}
       </label>

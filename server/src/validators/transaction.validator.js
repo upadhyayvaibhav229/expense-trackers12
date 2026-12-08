@@ -24,8 +24,12 @@ exports.createSchema = base.refine((d) => !d.isRecurring || d.recurrence, {
 
 exports.updateSchema = base
   .partial()
+  .extend({ removeAttachment: bool.optional() })
   .refine((d) => d.isRecurring !== true || d.recurrence, { message: "Pick a recurrence", path: ["recurrence"] })
-  .refine((d) => Object.keys(d).length > 0, { message: "Nothing to update" });
+  .refine(
+    (d) => Object.keys(d).some((key) => key !== "removeAttachment") || d.removeAttachment === true,
+    { message: "Nothing to update" }
+  );
 
 exports.listQuerySchema = z
   .object({

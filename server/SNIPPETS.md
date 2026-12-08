@@ -26,6 +26,7 @@ POST   /transactions      { type, amount, category, account, note, date, isRecur
                           (JSON or multipart/form-data; optional "attachment" field, PNG/JPEG/PDF up to 5 MB)
 GET    /transactions/:id  -> { data: tx }
 PUT    /transactions/:id  -> { data: tx }
+                          (send { removeAttachment: true } to remove its file)
 GET    /transactions/:id/attachment -> authenticated file download (owner only)
 DELETE /transactions/:id  -> { message }
 

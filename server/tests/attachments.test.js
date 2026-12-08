@@ -94,6 +94,30 @@ describe("transaction attachments", () => {
     expect(response.body.message).toMatch(/content does not match/i);
   });
 
+  it("removes an existing attachment when requested during an edit", async () => {
+    const created = await request(app)
+      .post("/api/transactions")
+      .set("Authorization", `Bearer ${token}`)
+      .field("type", "expense")
+      .field("amount", "12.5")
+      .field("category", "Food")
+      .field("account", accountId)
+      .attach("attachment", png, { filename: "receipt.png", contentType: "image/png" });
+
+    const updated = await request(app)
+      .put(`/api/transactions/${created.body.data._id}`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ removeAttachment: true });
+
+    expect(updated.status).toBe(200);
+    expect(updated.body.data.attachment).toBeUndefined();
+
+    const download = await request(app)
+      .get(`/api/transactions/${created.body.data._id}/attachment`)
+      .set("Authorization", `Bearer ${token}`);
+    expect(download.status).toBe(404);
+  });
+
   it("rejects files larger than 5 MB", async () => {
     const oversized = Buffer.alloc(5 * 1024 * 1024 + 1, 1);
     const response = await request(app)

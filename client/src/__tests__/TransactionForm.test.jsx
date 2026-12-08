@@ -70,4 +70,29 @@ describe("TransactionForm", () => {
 
     expect(screen.getByText(/attachment must be 5 MB or smaller/i)).toBeInTheDocument();
   });
+
+  it("submits a request to remove an existing attachment", async () => {
+    const onSubmit = vi.fn();
+    render(
+      <TransactionForm
+        initial={{
+          _id: "tx1",
+          type: "expense",
+          amount: 12,
+          category: "Food",
+          account: "a1",
+          date: "2026-07-01T00:00:00.000Z",
+          attachment: { filename: "receipt.pdf" },
+        }}
+        accounts={accounts}
+        onSubmit={onSubmit}
+      />
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: /remove current attachment/i }));
+    await userEvent.click(screen.getByRole("button", { name: /save transaction/i }));
+
+    expect(onSubmit.mock.calls[0][0].removeAttachment).toBe(true);
+    expect(onSubmit.mock.calls[0][0].attachment).toBeNull();
+  });
 });

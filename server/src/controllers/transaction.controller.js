@@ -92,21 +92,28 @@ exports.update = asyncHandler(async (req, res) => {
 
   const existing = await Transaction.findOne({ _id: req.params.id, user: req.user.id });
   if (!existing) throw new ApiError(404, "Transaction not found");
+  if (req.file && req.body.removeAttachment) {
+    throw new ApiError(400, "Upload a replacement or remove the current attachment, not both");
+  }
 
   const update = { ...req.body };
+  delete update.removeAttachment;
   if (req.file) update.attachment = attachmentData(req.file);
   const isRecurring = update.isRecurring === undefined ? existing.isRecurring : update.isRecurring;
   const recurrence = update.recurrence || existing.recurrence;
   const date = update.date || existing.date;
   const unset = {};
+  if (req.body.removeAttachment) unset.attachment = 1;
   if (!isRecurring) {
     unset.recurrence = 1;
     unset.nextRunDate = 1;
   } else if (update.isRecurring === true || update.recurrence || update.date) {
     update.nextRunDate = nextDate(date, recurrence);
   }
+  if (req.file) delete unset.attachment;
 
-  const updateDoc = { $set: update };
+  const updateDoc = {};
+  if (Object.keys(update).length) updateDoc.$set = update;
   if (Object.keys(unset).length) updateDoc.$unset = unset;
   const tx = await Transaction.findOneAndUpdate(
     { _id: req.params.id, user: req.user.id },

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import useFetch from "../hooks/useFetch";
-import { budgetApi } from "../services";
+import { budgetApi, categoryApi } from "../services";
 import { errMsg } from "../services/api";
 import Loader from "../components/Loader";
 import ErrorState from "../components/ErrorState";
@@ -12,11 +12,17 @@ import { currentMonth } from "../utils/format";
 export default function Budgets() {
   const [month, setMonth] = useState(currentMonth());
   const { data, loading, error, reload } = useFetch(() => budgetApi.get(month), [month]);
+  const customCategories = useFetch(() => categoryApi.list(), []);
   const [overall, setOverall] = useState("");
   const [cat, setCat] = useState({ category: EXPENSE_CATEGORIES[0], amount: "" });
   const [formError, setFormError] = useState("");
 
   const b = data?.data;
+  const customExpenseCategories = (customCategories.data?.data || [])
+    .filter((category) => category.type === "expense")
+    .map((category) => category.name)
+    .filter((name) => !EXPENSE_CATEGORIES.some((defaultName) => defaultName.toLowerCase() === name.toLowerCase()));
+  const categoryOptions = [...EXPENSE_CATEGORIES, ...customExpenseCategories];
 
   const save = async (body) => {
     setFormError("");
@@ -45,6 +51,9 @@ export default function Budgets() {
       {formError && <p className="form-error" role="alert">{formError}</p>}
       {loading && <Loader label="Loading budgets" />}
       {error && <ErrorState message={error} onRetry={reload} />}
+      {customCategories.error && (
+        <ErrorState message={customCategories.error} onRetry={customCategories.reload} />
+      )}
 
       {b && !loading && (
         <>
@@ -78,7 +87,7 @@ export default function Budgets() {
             <form className="form form-row" onSubmit={(e) => { e.preventDefault(); save(cat); }}>
               <label className="field"><span>Category</span>
                 <select value={cat.category} onChange={(e) => setCat({ ...cat, category: e.target.value })}>
-                  {EXPENSE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+                  {categoryOptions.map((c) => <option key={c}>{c}</option>)}
                 </select>
               </label>
               <label className="field"><span>Amount</span>
