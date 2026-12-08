@@ -9,6 +9,9 @@ const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 
+// One reverse proxy (Nginx) sits in front: use the real client IP for rate limiting
+app.set("trust proxy", 1);
+
 app.use(helmet());
 app.use(
   cors({

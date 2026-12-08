@@ -8,7 +8,7 @@ const { idParamSchema } = require("../validators/common");
 
 router.use(protect); // every route requires a valid JWT
 
-router.get("/export", ctrl.exportCsv);
+router.get("/export", validate(listQuerySchema, "query"), ctrl.exportCsv);
 router.get("/", validate(listQuerySchema, "query"), ctrl.list);
 router.post("/", uploadAttachment, validate(createSchema), ctrl.create);
 router.get("/:id/attachment", validate(idParamSchema, "params"), ctrl.getAttachment);

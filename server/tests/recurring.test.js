@@ -79,4 +79,11 @@ describe("recurring transactions", () => {
     expect(nextDate(new Date("2026-01-31T00:00:00.000Z"), "monthly"))
       .toEqual(new Date("2026-02-28T00:00:00.000Z"));
   });
+
+  it("returns to the original day after a shorter month", () => {
+    expect(nextDate(new Date("2026-02-28T00:00:00.000Z"), "monthly", 31))
+      .toEqual(new Date("2026-03-31T00:00:00.000Z"));
+    expect(nextDate(new Date("2031-02-28T00:00:00.000Z"), "yearly", 29))
+      .toEqual(new Date("2032-02-29T00:00:00.000Z"));
+  });
 });

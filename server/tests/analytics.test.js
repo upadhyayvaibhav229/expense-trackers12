@@ -113,9 +113,9 @@ describe("analytics routes", () => {
       .set("Authorization", `Bearer ${token}`);
     expect(summary.status).toBe(200);
     expect(summary.body.data).toMatchObject({
-      balance: 95,
+      balance: -1105, // the repeating Rent entry is itself a real expense
       totalIncome: 100,
-      totalExpense: 25,
+      totalExpense: 1225,
       budget: null,
     });
     expect(summary.body.data.upcomingRecurring).toEqual([

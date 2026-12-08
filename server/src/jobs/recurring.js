@@ -1,11 +1,12 @@
 const Transaction = require("../models/Transaction");
 
-function nextDate(date, recurrence) {
+// anchorDay keeps monthly/yearly schedules on their original day (31 Jan -> 28 Feb -> 31 Mar)
+function nextDate(date, recurrence, anchorDay) {
   const next = new Date(date);
   if (recurrence === "daily") next.setUTCDate(next.getUTCDate() + 1);
   else if (recurrence === "weekly") next.setUTCDate(next.getUTCDate() + 7);
   else if (recurrence === "monthly" || recurrence === "yearly") {
-    const day = next.getUTCDate();
+    const day = anchorDay || next.getUTCDate();
     next.setUTCDate(1);
     if (recurrence === "monthly") next.setUTCMonth(next.getUTCMonth() + 1);
     else next.setUTCFullYear(next.getUTCFullYear() + 1);
@@ -30,6 +31,7 @@ async function processRecurring(userId) {
 
   const templates = await Transaction.find(filter).lean();
   for (const template of templates) {
+    const anchorDay = template.date ? new Date(template.date).getUTCDate() : undefined;
     let runDate = template.nextRunDate || nextDate(template.date, template.recurrence);
     while (runDate <= now) {
       const occurrenceKey = `${template._id}:${runDate.toISOString()}`;
@@ -52,7 +54,7 @@ async function processRecurring(userId) {
         if (!duplicateOccurrence) throw error;
       }
 
-      const nextRunDate = nextDate(runDate, template.recurrence);
+      const nextRunDate = nextDate(runDate, template.recurrence, anchorDay);
       const filter = {
         _id: template._id,
         isRecurring: true,

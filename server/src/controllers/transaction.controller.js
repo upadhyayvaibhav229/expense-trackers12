@@ -102,12 +102,19 @@ exports.update = asyncHandler(async (req, res) => {
   const isRecurring = update.isRecurring === undefined ? existing.isRecurring : update.isRecurring;
   const recurrence = update.recurrence || existing.recurrence;
   const date = update.date || existing.date;
+  // The form always sends date and recurrence, so compare values before resetting the schedule
+  const day = (d) => new Date(d).toISOString().slice(0, 10);
+  const scheduleChanged = !existing.isRecurring
+    || !existing.nextRunDate
+    || recurrence !== existing.recurrence
+    || day(date) !== day(existing.date);
   const unset = {};
   if (req.body.removeAttachment) unset.attachment = 1;
   if (!isRecurring) {
+    delete update.recurrence; // $set and $unset on one field is a MongoDB conflict
     unset.recurrence = 1;
     unset.nextRunDate = 1;
-  } else if (update.isRecurring === true || update.recurrence || update.date) {
+  } else if (scheduleChanged) {
     update.nextRunDate = nextDate(date, recurrence);
   }
   if (req.file) delete unset.attachment;
