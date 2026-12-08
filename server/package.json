@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
+    "job:recurring": "node src/jobs/runRecurring.js",
     "test": "jest --runInBand --detectOpenHandles"
   },
   "dependencies": {

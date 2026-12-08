@@ -92,6 +92,16 @@ docker compose ps
 
 Compose builds production images; it does not run Vite's or Nodemon's development servers. MongoDB is available only on the private `app_internal` network, and its data persists in the `mongodb_data` volume.
 
+## Schedule recurring transactions
+
+The recurring processor can run as a one-off command inside the backend container. Add this to the VPS user's crontab with `crontab -e` to check for due transactions every minute:
+
+```cron
+* * * * * cd /opt/expense-trackers12 && docker compose exec -T backend npm run job:recurring >> "$HOME/expense-tracker-recurring.log" 2>&1
+```
+
+The processor catches up missed occurrences and prevents duplicate entries if it overlaps with the login-time check. Confirm the command manually with `docker compose exec -T backend npm run job:recurring` before adding it to cron.
+
 ## Verify health
 
 ```bash
