@@ -23,9 +23,10 @@ GET    /transactions      ?page&limit&type&category&account&from&to&minAmount&ma
                           tx.account is populated: { _id, name }
 GET    /transactions/export  (same filters, no pagination) -> text/csv
 POST   /transactions      { type, amount, category, account, note, date, isRecurring, recurrence }
-                          (JSON, or multipart/form-data when an attachment is chosen; field "attachment")
+                          (JSON or multipart/form-data; optional "attachment" field, PNG/JPEG/PDF up to 5 MB)
 GET    /transactions/:id  -> { data: tx }
 PUT    /transactions/:id  -> { data: tx }
+GET    /transactions/:id/attachment -> authenticated file download (owner only)
 DELETE /transactions/:id  -> { message }
 
 Categories (custom only; defaults are hard-coded in client + constants/categories.js)
@@ -295,8 +296,8 @@ async function processRecurring(userId) {
     await t.save();
   }
 }
-// On create of a recurring tx: set nextRunDate = nextDate(date, recurrence)
-// Call processRecurring(req.user.id) inside GET /analytics/summary or login, and/or node-cron daily.
+// On create of a recurring tx, initialize nextRunDate with nextDate(date, recurrence).
+// The app processes due transactions after a successful login and catches up missed runs.
 ```
 
 ---

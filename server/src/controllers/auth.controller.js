@@ -3,6 +3,7 @@ const Account = require("../models/Account");
 const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
 const generateToken = require("../utils/generateToken");
+const { processRecurring } = require("../jobs/recurring");
 
 const publicUser = (u) => ({
   id: u.id,
@@ -27,6 +28,7 @@ exports.login = asyncHandler(async (req, res) => {
   // Same message for unknown email and wrong password: no user enumeration.
   if (!user || !(await user.comparePassword(password))) throw new ApiError(401, "Invalid email or password");
 
+  await processRecurring(user.id);
   res.json({ token: generateToken(user.id), user: publicUser(user) });
 });
 

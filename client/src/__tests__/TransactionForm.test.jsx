@@ -48,4 +48,26 @@ describe("TransactionForm", () => {
     await userEvent.click(screen.getByLabelText(/repeat this transaction/i));
     expect(screen.getByLabelText(/^repeats/i)).toBeInTheDocument();
   });
+
+  it("includes a selected attachment when submitting", async () => {
+    const onSubmit = vi.fn();
+    const file = new File(["receipt"], "receipt.png", { type: "image/png" });
+    render(<TransactionForm accounts={accounts} onSubmit={onSubmit} />);
+
+    await userEvent.type(screen.getByLabelText(/amount/i), "12");
+    await userEvent.selectOptions(screen.getByLabelText(/^category/i), "Food");
+    await userEvent.upload(screen.getByLabelText(/attachment/i), file);
+    await userEvent.click(screen.getByRole("button", { name: /save transaction/i }));
+
+    expect(onSubmit.mock.calls[0][0].attachment).toBe(file);
+  });
+
+  it("rejects attachments larger than 5 MB", async () => {
+    const file = new File([new Uint8Array(5 * 1024 * 1024 + 1)], "large.png", { type: "image/png" });
+    render(<TransactionForm accounts={accounts} onSubmit={() => {}} />);
+
+    await userEvent.upload(screen.getByLabelText(/attachment/i), file);
+
+    expect(screen.getByText(/attachment must be 5 MB or smaller/i)).toBeInTheDocument();
+  });
 });

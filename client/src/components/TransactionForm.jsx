@@ -23,6 +23,7 @@ export default function TransactionForm({
     recurrence: initial?.recurrence || "monthly",
   }));
   const [attachment, setAttachment] = useState(null);
+  const [attachmentError, setAttachmentError] = useState("");
   const [errors, setErrors] = useState({});
   const [newCat, setNewCat] = useState("");
   const [catError, setCatError] = useState("");
@@ -138,7 +139,27 @@ export default function TransactionForm({
 
       <label className="field">
         <span>Attachment (optional)</span>
-        <input type="file" accept="image/png,image/jpeg,application/pdf" onChange={(e) => setAttachment(e.target.files?.[0] || null)} />
+        <input
+          type="file"
+          accept="image/png,image/jpeg,application/pdf"
+          onChange={(e) => {
+            const file = e.target.files?.[0] || null;
+            if (file && file.size > 5 * 1024 * 1024) {
+              setAttachment(null);
+              setAttachmentError("Attachment must be 5 MB or smaller");
+              e.target.value = "";
+              return;
+            }
+            setAttachment(file);
+            setAttachmentError("");
+          }}
+        />
+        <span className="muted">PNG, JPEG, or PDF · maximum 5 MB</span>
+        {initial?.attachment?.filename && (
+          <span className="muted">Current file: {initial.attachment.filename} (select another file to replace it)</span>
+        )}
+        {attachment?.name && <span className="muted">Selected: {attachment.name}</span>}
+        {attachmentError && <em className="field-error">{attachmentError}</em>}
       </label>
 
       <label className="check">

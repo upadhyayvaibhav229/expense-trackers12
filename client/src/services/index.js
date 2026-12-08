@@ -29,6 +29,8 @@ export const txApi = {
   create: (data) => api.post("/transactions", txPayload(data)).then(unwrap),
   update: (id, data) => api.put(`/transactions/${id}`, txPayload(data)).then(unwrap),
   remove: (id) => api.delete(`/transactions/${id}`).then(unwrap),
+  downloadAttachment: (id) =>
+    api.get(`/transactions/${id}/attachment`, { responseType: "blob" }).then(unwrap),
   exportCsv: (params) =>
     api.get("/transactions/export", { params: clean(params), responseType: "blob" }).then(unwrap),
 };

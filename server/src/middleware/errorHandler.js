@@ -8,6 +8,12 @@ module.exports = (err, _req, res, _next) => {
   let details = err.details;
 
   if (err.name === "CastError") { status = 400; message = `Invalid ${err.path}`; }
+  if (err.name === "MulterError") {
+    status = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+    message = err.code === "LIMIT_FILE_SIZE"
+      ? "Attachment must be 5 MB or smaller"
+      : "Invalid attachment upload";
+  }
   if (err.name === "ValidationError" && !err.isOperational) {
     status = 400;
     details = Object.values(err.errors).map((e) => ({ field: e.path, message: e.message }));
