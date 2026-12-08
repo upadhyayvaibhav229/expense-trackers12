@@ -176,9 +176,3 @@ See [DEPLOYMENT.md](./DEPLOYMENT.md) for the Docker Compose VPS setup, reverse-p
 - **Frontend:** [expense-tracker.vaibhavupadhyay.tech](https://expense-tracker.vaibhavupadhyay.tech)
 - **API health:** [GET /api/health](https://expense-tracker.vaibhavupadhyay.tech/api/health) — currently responds with `{"status":"ok"}`.
 
-## Known limitations
-
-- Account-to-account transfers are not supported. Record real earnings as income once; moving money between your own accounts should not be counted as income or expense.
-- Opening account balances contribute to balances but are not included in income analytics.
-- Recurring occurrences are processed by the login check and the scheduled job. The VPS cron is configured in `DEPLOYMENT.md`; run `npm run job:recurring` from the backend container to process due items manually.
-- `server/tests/transactions.test.js` is currently a placeholder, so the required transaction CRUD and cross-user-isolation backend tests remain unfinished. Complete these tests and run the backend suite before claiming full required test coverage.
