@@ -94,13 +94,14 @@ Compose builds production images; it does not run Vite's or Nodemon's developmen
 
 ## Schedule recurring transactions
 
-The recurring processor can run as a one-off command inside the backend container. Add this to the VPS user's crontab with `crontab -e` to check for due transactions every minute:
+The recurring processor can run as a one-off command inside the backend container. Add this to the VPS user's crontab with `crontab -e` to check for due transactions daily at 00:10 UTC:
 
 ```cron
-* * * * * cd /opt/expense-trackers12 && docker compose exec -T backend npm run job:recurring >> "$HOME/expense-tracker-recurring.log" 2>&1
+CRON_TZ=UTC
+10 0 * * * cd /opt/expense-trackers12 && docker compose exec -T backend npm run job:recurring >> "$HOME/expense-tracker-recurring.log" 2>&1
 ```
 
-The processor catches up missed occurrences and prevents duplicate entries if it overlaps with the login-time check. Confirm the command manually with `docker compose exec -T backend npm run job:recurring` before adding it to cron.
+The processor catches up missed occurrences and prevents duplicate entries if it overlaps with the login-time check. Confirm the command manually with `docker compose exec -T backend npm run job:recurring` before adding it to cron. This daily schedule can make a due occurrence appear up to 24 hours later.
 
 ## Verify health
 
