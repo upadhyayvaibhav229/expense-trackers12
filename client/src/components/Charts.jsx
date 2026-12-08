@@ -16,7 +16,7 @@ export function IncomeExpenseChart({ data }) {
   if (!hasData(data)) return <EmptyState icon="📊" title="Nothing to chart yet" hint="Add a few transactions and your overview shows up here." />;
   return (
     <ResponsiveContainer width="100%" height={260}>
-      <BarChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+      <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#dde4e1" />
         <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12} />
         <YAxis tickLine={false} axisLine={false} fontSize={12} />
@@ -49,7 +49,7 @@ export function TrendChart({ data, kind = "bar" }) {
   const Chart = kind === "line" ? LineChart : BarChart;
   return (
     <ResponsiveContainer width="100%" height={280}>
-      <Chart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+      <Chart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#dde4e1" />
         <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12} />
         <YAxis tickLine={false} axisLine={false} fontSize={12} />
