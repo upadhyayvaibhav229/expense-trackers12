@@ -34,6 +34,7 @@ app.use("/api/accounts", require("./routes/account.routes"));
 app.use("/api/budgets", require("./routes/budget.routes"));
 app.use("/api/goals", require("./routes/goal.routes"));
 app.use("/api/analytics", require("./routes/analytics.routes"));
+app.use("/api/cron", require("./routes/cron.routes"));
 
 app.use(notFound);
 app.use(errorHandler);

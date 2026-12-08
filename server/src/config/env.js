@@ -11,6 +11,7 @@ module.exports = {
   mongoUri: process.env.MONGO_URI,
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "1d",
+  cronSecret: process.env.CRON_SECRET || "",
   clientOrigins: (process.env.CLIENT_ORIGINS || "http://localhost:5173")
     .split(",")
     .map((o) => o.trim())

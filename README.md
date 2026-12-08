@@ -7,7 +7,7 @@ Full-stack expense manager. Monorepo with a React client and an Express/MongoDB 
 ```
 expense-tracker/
 ├── client/    React (Vite) app: Context API, Recharts, Vitest + RTL
-├── server/    Express API: JWT auth (done), rest = to implement
+├── server/    Express API: JWT auth, MongoDB, and recurring transaction processing
 │   └── SNIPPETS.md   API contract + code snippets for every module
 └── README.md
 ```
@@ -58,6 +58,17 @@ cd client && npm test     # Vitest + React Testing Library
 ## API endpoints
 
 See `server/SNIPPETS.md` section 0 for the full list (method, path, purpose, auth).
+
+## Vercel Cron for recurring transactions
+
+The Vercel project root is `client/`, where `vercel.json` keeps the SPA rewrite and schedules `GET /api/cron/daily` at midnight UTC. The Vercel Function at `client/api/cron/daily.js` forwards authorized requests to the Railway API, which calls the existing idempotent recurring-transaction job.
+
+Set these server-side environment variables in the Vercel **Production** environment:
+
+- `BACKEND_URL`: Railway backend origin or API base URL, for example `https://your-service.up.railway.app` (HTTPS required).
+- `CRON_SECRET`: a long random secret, also set to the exact same value in Railway. Do not prefix it with `VITE_`.
+
+The Express endpoint returns 401 without the shared bearer secret. Generate a secret with `openssl rand -hex 32`; set it in both platforms' environment settings, then redeploy the Vercel frontend and Railway backend. The secret is not used by or included in browser code.
 
 ## Deployment
 
